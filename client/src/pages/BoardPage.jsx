@@ -6,6 +6,7 @@ import { useToast } from '../context/ToastContext';
 import KanbanBoard from '../components/kanban/KanbanBoard';
 import CreateTaskModal from '../components/tasks/CreateTaskModal';
 import TaskDetailModal from '../components/tasks/TaskDetailModal';
+import EmptyState from '../components/ui/EmptyState';
 import { Plus, FolderKanban } from 'lucide-react';
 
 export default function BoardPage() {
@@ -24,7 +25,6 @@ export default function BoardPage() {
   const [defaultColumn, setDefaultColumn] = useState('todo');
   const [selectedTaskId, setSelectedTaskId] = useState('');
 
-  // Load projects in active workspace
   useEffect(() => {
     let mounted = true;
     setLoading(true);
@@ -50,25 +50,28 @@ export default function BoardPage() {
     };
   }, [activeWorkspace, toast]);
 
-  const loadBoard = useCallback(async (projId) => {
-    if (!projId) {
-      setProject(null);
-      setTasks([]);
-      setLoading(false);
-      return;
-    }
-    setLoading(true);
-    try {
-      const { data } = await api.get(`/projects/${projId}`);
-      setProject(data.project);
-      setTasks(data.tasks || []);
-      setWorkspaceMembers(data.workspaceMembers || []);
-    } catch (err) {
-      toast(getApiError(err, 'Failed to load Kanban board.'), 'error');
-    } finally {
-      setLoading(false);
-    }
-  }, [toast]);
+  const loadBoard = useCallback(
+    async (projId) => {
+      if (!projId) {
+        setProject(null);
+        setTasks([]);
+        setLoading(false);
+        return;
+      }
+      setLoading(true);
+      try {
+        const { data } = await api.get(`/projects/${projId}`);
+        setProject(data.project);
+        setTasks(data.tasks || []);
+        setWorkspaceMembers(data.workspaceMembers || []);
+      } catch (err) {
+        toast(getApiError(err, 'Failed to load Kanban board.'), 'error');
+      } finally {
+        setLoading(false);
+      }
+    },
+    [toast]
+  );
 
   useEffect(() => {
     loadBoard(selectedProjectId);
@@ -111,11 +114,13 @@ export default function BoardPage() {
   };
 
   return (
-    <div className="space-y-5 animate-fade-in">
+    <div className="space-y-5">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-gray-900">Kanban Board</h1>
-          <p className="mt-0.5 text-sm text-gray-500">
+          <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+            Kanban Board
+          </h1>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             Drag and drop tasks across stages or customize columns for your workflow.
           </p>
         </div>
@@ -153,24 +158,24 @@ export default function BoardPage() {
       {loading ? (
         <div className="flex gap-4 overflow-hidden">
           {[1, 2, 3, 4].map((i) => (
-            <div key={i} className="h-96 w-72 shrink-0 animate-pulse rounded-2xl bg-gray-200/60" />
+            <div key={i} className="h-96 w-72 shrink-0 rounded-2xl skeleton-shimmer" />
           ))}
         </div>
       ) : !project ? (
-        <div className="card flex flex-col items-center justify-center py-16 text-center">
-          <FolderKanban className="h-8 w-8 text-gray-300" />
-          <p className="mt-3 text-sm font-semibold text-gray-900">No project available</p>
-          <p className="mt-1 text-xs text-gray-500">
-            Create a project inside a workspace to start organizing tasks on a Kanban board.
-          </p>
-          <button
-            type="button"
-            onClick={() => navigate('/workspaces')}
-            className="btn-primary mt-4"
-          >
-            Go to Workspaces
-          </button>
-        </div>
+        <EmptyState
+          title="No project available"
+          description="Create a project inside a workspace to start organizing tasks on a Kanban board."
+          icon={FolderKanban}
+          action={
+            <button
+              type="button"
+              onClick={() => navigate('/workspaces')}
+              className="btn-primary"
+            >
+              Go to Workspaces
+            </button>
+          }
+        />
       ) : (
         <KanbanBoard
           columns={project.columns || []}

@@ -51,10 +51,7 @@ export default function CreateTaskModal({
         { id: 'completed', title: 'Completed' },
       ];
 
-  const availableMembers =
-    members.length > 0
-      ? members
-      : selectedProject?.members || [];
+  const availableMembers = members.length > 0 ? members : selectedProject?.members || [];
 
   const toggleAssignee = (userId) => {
     setAssignees((prev) =>
@@ -115,7 +112,9 @@ export default function CreateTaskModal({
       <form onSubmit={handleSubmit} className="space-y-4">
         {projects.length > 1 && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-700">Project</label>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              Project
+            </label>
             <select
               value={projectId}
               onChange={(e) => setProjectId(e.target.value)}
@@ -132,7 +131,9 @@ export default function CreateTaskModal({
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-gray-700">Task title</label>
+          <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+            Task title
+          </label>
           <input
             type="text"
             value={title}
@@ -145,7 +146,9 @@ export default function CreateTaskModal({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-gray-700">Description</label>
+          <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+            Description
+          </label>
           <textarea
             rows={3}
             value={description}
@@ -157,7 +160,9 @@ export default function CreateTaskModal({
 
         <div className="grid grid-cols-1 gap-3 sm:grid-cols-3">
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-700">Column / Status</label>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              Column / Status
+            </label>
             <select
               value={status}
               onChange={(e) => setStatus(e.target.value)}
@@ -172,7 +177,9 @@ export default function CreateTaskModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-700">Priority</label>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              Priority
+            </label>
             <select
               value={priority}
               onChange={(e) => setPriority(e.target.value)}
@@ -186,7 +193,9 @@ export default function CreateTaskModal({
           </div>
 
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-700">Deadline</label>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              Deadline
+            </label>
             <input
               type="date"
               value={deadline}
@@ -198,7 +207,9 @@ export default function CreateTaskModal({
 
         {availableMembers.length > 0 && (
           <div>
-            <label className="mb-1.5 block text-xs font-medium text-gray-700">Assignees</label>
+            <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+              Assignees
+            </label>
             <div className="flex flex-wrap gap-1.5">
               {availableMembers.map((m) => {
                 const u = m.user || m;
@@ -210,8 +221,8 @@ export default function CreateTaskModal({
                     onClick={() => toggleAssignee(u._id)}
                     className={`inline-flex items-center gap-1.5 rounded-lg border px-2.5 py-1 text-xs font-medium transition-colors ${
                       selected
-                        ? 'border-accent-500 bg-accent-50 text-accent-700'
-                        : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50'
+                        ? 'border-accent-500 bg-accent-50 text-accent-700 dark:border-accent-400 dark:bg-accent-500/20 dark:text-accent-300'
+                        : 'border-gray-200 bg-white text-gray-600 hover:bg-gray-50 dark:border-obsidian-700 dark:bg-obsidian-900 dark:text-gray-300 dark:hover:bg-obsidian-800'
                     }`}
                   >
                     <span
@@ -227,8 +238,9 @@ export default function CreateTaskModal({
         )}
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-gray-700">
-            Tags <span className="font-normal text-gray-400">(comma-separated)</span>
+          <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+            Tags{' '}
+            <span className="font-normal text-gray-400 dark:text-gray-500">(comma-separated)</span>
           </label>
           <input
             type="text"
@@ -240,7 +252,9 @@ export default function CreateTaskModal({
         </div>
 
         <div>
-          <label className="mb-1.5 block text-xs font-medium text-gray-700">Initial checklist</label>
+          <label className="mb-1.5 block text-xs font-medium text-gray-700 dark:text-gray-300">
+            Initial checklist
+          </label>
           <div className="flex gap-2">
             <input
               type="text"
@@ -265,13 +279,13 @@ export default function CreateTaskModal({
               {checklist.map((item, idx) => (
                 <li
                   key={idx}
-                  className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-1.5 text-xs text-gray-700"
+                  className="flex items-center justify-between rounded-lg bg-gray-50 px-3 py-1.5 text-xs text-gray-700 dark:bg-obsidian-900 dark:text-gray-300"
                 >
                   <span>{item.text}</span>
                   <button
                     type="button"
                     onClick={() => setChecklist((prev) => prev.filter((_, i) => i !== idx))}
-                    className="text-gray-400 hover:text-gray-700"
+                    className="text-gray-400 hover:text-gray-700 dark:hover:text-gray-200"
                   >
                     <X className="h-3.5 w-3.5" />
                   </button>
@@ -281,7 +295,7 @@ export default function CreateTaskModal({
           )}
         </div>
 
-        <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-4">
+        <div className="flex items-center justify-end gap-2 border-t border-gray-100 pt-4 dark:border-obsidian-700">
           <button type="button" onClick={onClose} className="btn-secondary">
             Cancel
           </button>

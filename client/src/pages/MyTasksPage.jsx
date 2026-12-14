@@ -4,6 +4,7 @@ import { useToast } from '../context/ToastContext';
 import { PriorityBadge } from '../components/ui/Badge';
 import TaskDetailModal from '../components/tasks/TaskDetailModal';
 import CreateTaskModal from '../components/tasks/CreateTaskModal';
+import EmptyState from '../components/ui/EmptyState';
 import { getDeadlineMeta } from '../utils/formatters';
 import {
   Plus,
@@ -54,7 +55,9 @@ export default function MyTasksPage() {
       const { data } = await api.patch(`/tasks/${task._id}`, { status: nextStatus });
       setTasks((prev) => prev.map((t) => (t._id === task._id ? { ...t, ...data.task } : t)));
       toast(
-        nextStatus === 'completed' ? `${task.taskCode} marked complete.` : `${task.taskCode} reopened.`,
+        nextStatus === 'completed'
+          ? `${task.taskCode} marked complete.`
+          : `${task.taskCode} reopened.`,
         'success'
       );
     } catch (err) {
@@ -73,7 +76,11 @@ export default function MyTasksPage() {
   });
 
   const groups = [
-    { key: 'in_progress', title: 'In Progress', items: filtered.filter((t) => t.status === 'in_progress') },
+    {
+      key: 'in_progress',
+      title: 'In Progress',
+      items: filtered.filter((t) => t.status === 'in_progress'),
+    },
     { key: 'review', title: 'In Review', items: filtered.filter((t) => t.status === 'review') },
     {
       key: 'todo',
@@ -81,7 +88,13 @@ export default function MyTasksPage() {
       items: filtered.filter((t) => !['in_progress', 'review', 'completed'].includes(t.status)),
     },
     ...(showCompleted
-      ? [{ key: 'completed', title: 'Completed', items: filtered.filter((t) => t.status === 'completed') }]
+      ? [
+          {
+            key: 'completed',
+            title: 'Completed',
+            items: filtered.filter((t) => t.status === 'completed'),
+          },
+        ]
       : []),
   ];
 
@@ -91,11 +104,13 @@ export default function MyTasksPage() {
   );
 
   return (
-    <div className="space-y-6 animate-fade-in">
+    <div className="space-y-6">
       <div className="flex flex-col justify-between gap-4 sm:flex-row sm:items-center">
         <div>
-          <h1 className="text-xl font-semibold tracking-tight text-gray-900">My Tasks</h1>
-          <p className="mt-0.5 text-sm text-gray-500">
+          <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
+            My Tasks
+          </h1>
+          <p className="mt-0.5 text-sm text-gray-500 dark:text-gray-400">
             All tasks assigned to you across your active workspaces.
           </p>
         </div>
@@ -137,12 +152,12 @@ export default function MyTasksPage() {
           </select>
         </div>
 
-        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600">
+        <label className="inline-flex cursor-pointer items-center gap-2 text-xs text-gray-600 dark:text-gray-400">
           <input
             type="checkbox"
             checked={showCompleted}
             onChange={(e) => setShowCompleted(e.target.checked)}
-            className="rounded border-gray-300 text-accent-600 focus:ring-accent-500"
+            className="rounded border-gray-300 text-accent-600 focus:ring-accent-500 dark:border-obsidian-700 dark:bg-obsidian-900"
           />
           Show completed
         </label>
@@ -151,17 +166,30 @@ export default function MyTasksPage() {
       {loading ? (
         <div className="space-y-3">
           {[1, 2, 3].map((i) => (
-            <div key={i} className="h-16 animate-pulse rounded-xl border border-gray-200 bg-white" />
+            <div
+              key={i}
+              className="h-16 rounded-xl border border-gray-200 skeleton-shimmer dark:border-obsidian-700"
+            />
           ))}
         </div>
       ) : filtered.length === 0 ? (
-        <div className="card py-14 text-center">
-          <CheckCircle2 className="mx-auto h-8 w-8 text-gray-300" />
-          <p className="mt-2 text-sm font-medium text-gray-900">No tasks found</p>
-          <p className="mt-1 text-xs text-gray-500">
-            Tasks assigned to you will appear here grouped by status.
-          </p>
-        </div>
+        <EmptyState
+          title="No tasks found"
+          description="Tasks assigned to you across your workspaces will appear here grouped by status."
+          icon={CheckCircle2}
+          action={
+            projects.length > 0 && (
+              <button
+                type="button"
+                onClick={() => setCreateOpen(true)}
+                className="btn-primary text-xs"
+              >
+                <Plus className="h-4 w-4" />
+                Create a task
+              </button>
+            )
+          }
+        />
       ) : (
         <div className="space-y-6">
           {groups.map(
@@ -169,15 +197,15 @@ export default function MyTasksPage() {
               group.items.length > 0 && (
                 <div key={group.key} className="space-y-2">
                   <div className="flex items-center gap-2 px-1">
-                    <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500">
+                    <h2 className="text-xs font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                       {group.title}
                     </h2>
-                    <span className="rounded-full bg-gray-200/70 px-2 py-0.5 text-[11px] font-medium text-gray-600">
+                    <span className="rounded-full bg-gray-200/70 px-2 py-0.5 text-[11px] font-medium text-gray-600 dark:bg-obsidian-800 dark:text-gray-300">
                       {group.items.length}
                     </span>
                   </div>
 
-                  <div className="card divide-y divide-gray-100 overflow-hidden">
+                  <div className="card divide-y divide-gray-100 overflow-hidden dark:divide-obsidian-700">
                     {group.items.map((task) => {
                       const done = task.checklist?.filter((c) => c.completed).length || 0;
                       const total = task.checklist?.length || 0;
@@ -188,39 +216,41 @@ export default function MyTasksPage() {
                         <div
                           key={task._id}
                           onClick={() => setSelectedTaskId(task._id)}
-                          className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-gray-50/70"
+                          className="flex cursor-pointer flex-wrap items-center justify-between gap-3 px-4 py-3 transition-colors hover:bg-gray-50/70 dark:hover:bg-obsidian-800/60"
                         >
                           <div className="flex min-w-0 flex-1 items-center gap-3">
                             <button
                               type="button"
                               onClick={(e) => handleToggleDone(e, task)}
-                              className="shrink-0 text-gray-400 transition-colors hover:text-accent-600"
+                              className="shrink-0 text-gray-400 transition-colors hover:text-accent-600 dark:text-gray-500 dark:hover:text-accent-400"
                               title={isDone ? 'Reopen task' : 'Mark completed'}
                             >
                               {isDone ? (
-                                <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600" />
+                                <CheckCircle2 className="h-4.5 w-4.5 text-emerald-600 dark:text-emerald-400" />
                               ) : (
                                 <Circle className="h-4.5 w-4.5" />
                               )}
                             </button>
-                            <span className="shrink-0 font-mono text-[11px] font-medium text-gray-400">
+                            <span className="shrink-0 font-mono text-[11px] font-medium text-gray-400 dark:text-gray-500">
                               {task.taskCode}
                             </span>
                             <span
                               className={`truncate text-sm font-medium ${
-                                isDone ? 'text-gray-400 line-through' : 'text-gray-900'
+                                isDone
+                                  ? 'text-gray-400 line-through dark:text-gray-500'
+                                  : 'text-gray-900 dark:text-gray-100'
                               }`}
                             >
                               {task.title}
                             </span>
-                            <span className="hidden rounded bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 sm:inline">
+                            <span className="hidden rounded bg-gray-100 px-2 py-0.5 text-[11px] text-gray-500 dark:bg-obsidian-800 dark:text-gray-400 sm:inline">
                               {task.project?.name}
                             </span>
                           </div>
 
                           <div className="flex items-center gap-3 text-xs">
                             {total > 0 && (
-                              <span className="inline-flex items-center gap-1 text-[11px] text-gray-500">
+                              <span className="inline-flex items-center gap-1 text-[11px] text-gray-500 dark:text-gray-400">
                                 <CheckSquare className="h-3.5 w-3.5 text-gray-400" />
                                 {done}/{total}
                               </span>
@@ -230,10 +260,10 @@ export default function MyTasksPage() {
                               <span
                                 className={`inline-flex items-center gap-1 text-[11px] ${
                                   meta.tone === 'danger'
-                                    ? 'font-medium text-red-600'
+                                    ? 'font-medium text-red-600 dark:text-red-400'
                                     : meta.tone === 'warning'
-                                    ? 'font-medium text-amber-600'
-                                    : 'text-gray-500'
+                                    ? 'font-medium text-amber-600 dark:text-amber-400'
+                                    : 'text-gray-500 dark:text-gray-400'
                                 }`}
                               >
                                 <Calendar className="h-3.5 w-3.5" />

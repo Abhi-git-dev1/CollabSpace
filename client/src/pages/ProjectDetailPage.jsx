@@ -7,6 +7,7 @@ import { PriorityBadge, StatusPill } from '../components/ui/Badge';
 import KanbanBoard from '../components/kanban/KanbanBoard';
 import CreateTaskModal from '../components/tasks/CreateTaskModal';
 import TaskDetailModal from '../components/tasks/TaskDetailModal';
+import { CompletionRing } from '../components/dashboard/AnalyticsCharts';
 import { formatFullDate, getDeadlineMeta } from '../utils/formatters';
 import {
   ArrowLeft,
@@ -30,13 +31,11 @@ export default function ProjectDetailPage() {
   const [workspaceMembers, setWorkspaceMembers] = useState([]);
   const [loading, setLoading] = useState(true);
 
-  // Filters & view
   const [viewMode, setViewMode] = useState('board');
   const [search, setSearch] = useState('');
   const [priorityFilter, setPriorityFilter] = useState('all');
   const [assigneeFilter, setAssigneeFilter] = useState('all');
 
-  // Modals
   const [createOpen, setCreateOpen] = useState(false);
   const [defaultColumn, setDefaultColumn] = useState('todo');
   const [selectedTaskId, setSelectedTaskId] = useState(searchParams.get('task') || '');
@@ -79,7 +78,6 @@ export default function ProjectDetailPage() {
     const col = project.columns.find((c) => c.id === newStatus);
     const previousTasks = tasks;
 
-    // Optimistic update
     setTasks((prev) =>
       prev.map((t) =>
         t._id === taskId
@@ -126,10 +124,7 @@ export default function ProjectDetailPage() {
     }
     if (search.trim()) {
       const q = search.trim().toLowerCase();
-      if (
-        !t.title.toLowerCase().includes(q) &&
-        !t.taskCode.toLowerCase().includes(q)
-      ) {
+      if (!t.title.toLowerCase().includes(q) && !t.taskCode.toLowerCase().includes(q)) {
         return false;
       }
     }
@@ -139,8 +134,8 @@ export default function ProjectDetailPage() {
   if (loading || !project) {
     return (
       <div className="space-y-4">
-        <div className="h-8 w-72 animate-pulse rounded bg-gray-200/70" />
-        <div className="h-96 animate-pulse rounded-2xl border border-gray-200 bg-white" />
+        <div className="h-24 rounded-2xl skeleton-shimmer" />
+        <div className="h-96 rounded-2xl skeleton-shimmer" />
       </div>
     );
   }
@@ -149,31 +144,33 @@ export default function ProjectDetailPage() {
   const progressPct = tasks.length > 0 ? Math.round((completedCount / tasks.length) * 100) : 0;
 
   return (
-    <div className="space-y-5 animate-fade-in">
-      {/* Header */}
-      <div className="flex flex-col justify-between gap-4 border-b border-gray-200/80 pb-5 sm:flex-row sm:items-end">
+    <div className="space-y-5">
+      {/* Header Card */}
+      <div className="card flex flex-col justify-between gap-4 p-5 sm:flex-row sm:items-center">
         <div>
           <button
             type="button"
             onClick={() => navigate(`/workspaces/${project.workspace?._id || project.workspace}`)}
-            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-900"
+            className="mb-2 inline-flex items-center gap-1.5 text-xs font-medium text-gray-500 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-100"
           >
             <ArrowLeft className="h-3.5 w-3.5" />
             {project.workspace?.name || 'Workspace'}
           </button>
           <div className="flex flex-wrap items-center gap-2.5">
-            <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-semibold text-gray-700">
+            <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-semibold text-gray-700 dark:bg-obsidian-800 dark:text-gray-300">
               {project.key}
             </span>
-            <h1 className="text-xl font-semibold tracking-tight text-gray-900">
+            <h1 className="text-xl font-semibold tracking-tight text-gray-900 dark:text-gray-100">
               {project.name}
             </h1>
-            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700">
+            <span className="rounded-md bg-indigo-50 px-2 py-0.5 text-[11px] font-medium text-indigo-700 dark:bg-indigo-500/15 dark:text-indigo-300">
               {project.status}
             </span>
           </div>
           {project.description && (
-            <p className="mt-1 max-w-2xl text-xs text-gray-500">{project.description}</p>
+            <p className="mt-1 max-w-2xl text-xs text-gray-500 dark:text-gray-400">
+              {project.description}
+            </p>
           )}
         </div>
 
@@ -181,11 +178,14 @@ export default function ProjectDetailPage() {
           <div className="flex items-center gap-3">
             <AvatarGroup users={project.members || []} max={4} size="sm" />
             <div className="text-right">
-              <div className="text-xs font-semibold text-gray-900">{progressPct}% complete</div>
-              <div className="text-[11px] text-gray-400">
-                {project.deadline ? `Due ${formatFullDate(project.deadline)}` : `${tasks.length} tasks`}
+              <div className="text-xs font-semibold text-gray-900 dark:text-gray-100">
+                {completedCount}/{tasks.length} tasks
+              </div>
+              <div className="text-[11px] text-gray-400 dark:text-gray-500">
+                {project.deadline ? `Due ${formatFullDate(project.deadline)}` : 'No deadline'}
               </div>
             </div>
+            <CompletionRing percentage={progressPct} size={52} strokeWidth={5} />
           </div>
 
           <button
@@ -242,14 +242,14 @@ export default function ProjectDetailPage() {
           </select>
         </div>
 
-        <div className="inline-flex rounded-xl border border-gray-200 bg-white p-1 shadow-card self-start">
+        <div className="inline-flex self-start rounded-xl border border-gray-200 bg-white p-1 shadow-card dark:border-obsidian-700 dark:bg-obsidian-850">
           <button
             type="button"
             onClick={() => setViewMode('board')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
               viewMode === 'board'
-                ? 'bg-accent-50 text-accent-700'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-400'
+                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
             <LayoutGrid className="h-3.5 w-3.5" />
@@ -260,8 +260,8 @@ export default function ProjectDetailPage() {
             onClick={() => setViewMode('list')}
             className={`inline-flex items-center gap-1.5 rounded-lg px-3 py-1 text-xs font-medium transition-colors ${
               viewMode === 'list'
-                ? 'bg-accent-50 text-accent-700'
-                : 'text-gray-600 hover:text-gray-900'
+                ? 'bg-accent-50 text-accent-700 dark:bg-accent-500/15 dark:text-accent-400'
+                : 'text-gray-600 hover:text-gray-900 dark:text-gray-400 dark:hover:text-gray-200'
             }`}
           >
             <List className="h-3.5 w-3.5" />
@@ -287,7 +287,7 @@ export default function ProjectDetailPage() {
         <div className="card overflow-hidden">
           <div className="overflow-x-auto">
             <table className="w-full text-left text-xs">
-              <thead className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+              <thead className="border-b border-gray-200 bg-gray-50/70 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:border-obsidian-700 dark:bg-obsidian-900/70 dark:text-gray-400">
                 <tr>
                   <th className="px-4 py-3">Task</th>
                   <th className="px-4 py-3">Status</th>
@@ -297,10 +297,10 @@ export default function ProjectDetailPage() {
                   <th className="px-4 py-3">Deadline</th>
                 </tr>
               </thead>
-              <tbody className="divide-y divide-gray-100">
+              <tbody className="divide-y divide-gray-100 dark:divide-obsidian-700">
                 {filteredTasks.length === 0 ? (
                   <tr>
-                    <td colSpan={6} className="py-10 text-center text-gray-400">
+                    <td colSpan={6} className="py-10 text-center text-gray-400 dark:text-gray-500">
                       No tasks match your filters.
                     </td>
                   </tr>
@@ -313,14 +313,16 @@ export default function ProjectDetailPage() {
                       <tr
                         key={task._id}
                         onClick={() => handleOpenTask(task._id)}
-                        className="cursor-pointer transition-colors hover:bg-gray-50/80"
+                        className="cursor-pointer transition-colors hover:bg-gray-50/80 dark:hover:bg-obsidian-800/60"
                       >
                         <td className="px-4 py-3">
                           <div className="flex items-center gap-2">
                             <span className="font-mono text-[11px] text-gray-400">
                               {task.taskCode}
                             </span>
-                            <span className="font-medium text-gray-900">{task.title}</span>
+                            <span className="font-medium text-gray-900 dark:text-gray-100">
+                              {task.title}
+                            </span>
                             {task.commentCount > 0 && (
                               <span className="inline-flex items-center gap-0.5 text-[11px] text-gray-400">
                                 <MessageSquare className="h-3 w-3" />
@@ -338,7 +340,7 @@ export default function ProjectDetailPage() {
                         <td className="px-4 py-3">
                           <AvatarGroup users={task.assignees || []} max={3} size="xs" />
                         </td>
-                        <td className="px-4 py-3 text-gray-500">
+                        <td className="px-4 py-3 text-gray-500 dark:text-gray-400">
                           {total > 0 ? (
                             <span className="inline-flex items-center gap-1">
                               <CheckSquare className="h-3.5 w-3.5 text-gray-400" />
@@ -352,10 +354,10 @@ export default function ProjectDetailPage() {
                           <span
                             className={`inline-flex items-center gap-1 ${
                               meta.tone === 'danger'
-                                ? 'font-medium text-red-600'
+                                ? 'font-medium text-red-600 dark:text-red-400'
                                 : meta.tone === 'warning'
-                                ? 'font-medium text-amber-600'
-                                : 'text-gray-500'
+                                ? 'font-medium text-amber-600 dark:text-amber-400'
+                                : 'text-gray-500 dark:text-gray-400'
                             }`}
                           >
                             <Calendar className="h-3.5 w-3.5" />

@@ -63,28 +63,35 @@ export function getDeadlineMeta(deadline, status) {
 export const PRIORITY_CONFIG = {
   Urgent: {
     label: 'Urgent',
-    badge: 'bg-red-50 text-red-700 border-red-200/80',
-    dot: 'bg-red-500',
+    badge:
+      'bg-red-50 text-red-700 border-red-200/80 dark:bg-red-500/15 dark:text-red-300 dark:border-red-500/30',
+    dot: 'bg-red-500 dark:bg-red-400',
   },
   High: {
     label: 'High',
-    badge: 'bg-amber-50 text-amber-700 border-amber-200/80',
-    dot: 'bg-amber-500',
+    badge:
+      'bg-amber-50 text-amber-700 border-amber-200/80 dark:bg-amber-500/15 dark:text-amber-300 dark:border-amber-500/30',
+    dot: 'bg-amber-500 dark:bg-amber-400',
   },
   Medium: {
     label: 'Medium',
-    badge: 'bg-indigo-50 text-indigo-700 border-indigo-200/80',
-    dot: 'bg-indigo-500',
+    badge:
+      'bg-indigo-50 text-indigo-700 border-indigo-200/80 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
+    dot: 'bg-indigo-500 dark:bg-indigo-400',
   },
   Low: {
     label: 'Low',
-    badge: 'bg-gray-100 text-gray-600 border-gray-200',
-    dot: 'bg-gray-400',
+    badge:
+      'bg-gray-100 text-gray-600 border-gray-200 dark:bg-obsidian-800 dark:text-gray-300 dark:border-obsidian-700',
+    dot: 'bg-gray-400 dark:bg-gray-500',
   },
 };
 
 export const ROLE_BADGE_STYLES = {
-  Admin: 'bg-indigo-50 text-indigo-700 border-indigo-200/70',
-  Manager: 'bg-slate-100 text-slate-700 border-slate-200',
-  Member: 'bg-gray-50 text-gray-600 border-gray-200',
+  Admin:
+    'bg-indigo-50 text-indigo-700 border-indigo-200/70 dark:bg-indigo-500/15 dark:text-indigo-300 dark:border-indigo-500/30',
+  Manager:
+    'bg-slate-100 text-slate-700 border-slate-200 dark:bg-slate-700/40 dark:text-slate-200 dark:border-slate-600/50',
+  Member:
+    'bg-gray-50 text-gray-600 border-gray-200 dark:bg-obsidian-800 dark:text-gray-300 dark:border-obsidian-700',
 };

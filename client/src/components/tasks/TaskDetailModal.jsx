@@ -36,13 +36,11 @@ export default function TaskDetailModal({
   const [loading, setLoading] = useState(false);
   const [activeTab, setActiveTab] = useState('comments');
 
-  // Editable fields
   const [editingTitle, setEditingTitle] = useState(false);
   const [titleDraft, setTitleDraft] = useState('');
   const [descriptionDraft, setDescriptionDraft] = useState('');
   const [savingDesc, setSavingDesc] = useState(false);
 
-  // Subtasks & comments
   const [newCheckItem, setNewCheckItem] = useState('');
   const [commentBody, setCommentBody] = useState('');
   const [postingComment, setPostingComment] = useState(false);
@@ -165,7 +163,6 @@ export default function TaskDetailModal({
       });
       setComments((prev) => [...prev, data.comment]);
       setCommentBody('');
-      // Refresh task activity
       const refreshed = await api.get(`/tasks/${task._id}`);
       setTask(refreshed.data.task);
       onTaskUpdated?.({ ...refreshed.data.task, commentCount: comments.length + 1 });
@@ -206,20 +203,22 @@ export default function TaskDetailModal({
     <Modal open={open} onClose={onClose} maxWidth="max-w-3xl">
       {loading || !task ? (
         <div className="space-y-4 py-8">
-          <div className="h-5 w-28 animate-pulse rounded bg-gray-100" />
-          <div className="h-7 w-3/4 animate-pulse rounded bg-gray-100" />
-          <div className="h-24 w-full animate-pulse rounded-xl bg-gray-100" />
+          <div className="h-5 w-28 rounded skeleton-shimmer" />
+          <div className="h-7 w-3/4 rounded skeleton-shimmer" />
+          <div className="h-24 w-full rounded-xl skeleton-shimmer" />
         </div>
       ) : (
         <div className="-mt-2 space-y-6">
           {/* Top Bar */}
-          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3">
+          <div className="flex flex-wrap items-center justify-between gap-3 border-b border-gray-100 pb-3 dark:border-obsidian-700">
             <div className="flex items-center gap-2.5">
-              <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-medium text-gray-700">
+              <span className="rounded-md bg-gray-100 px-2 py-0.5 font-mono text-xs font-medium text-gray-700 dark:bg-obsidian-800 dark:text-gray-300">
                 {task.taskCode}
               </span>
               <span className="text-xs text-gray-400">in</span>
-              <span className="text-xs font-medium text-gray-700">{task.project?.name}</span>
+              <span className="text-xs font-medium text-gray-700 dark:text-gray-300">
+                {task.project?.name}
+              </span>
             </div>
             <div className="flex items-center gap-2">
               <PriorityBadge priority={task.priority} />
@@ -227,14 +226,13 @@ export default function TaskDetailModal({
                 type="button"
                 onClick={handleDeleteTask}
                 title="Delete task"
-                className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600"
+                className="rounded-lg p-1.5 text-gray-400 transition-colors hover:bg-red-50 hover:text-red-600 dark:hover:bg-red-500/15 dark:hover:text-red-400"
               >
                 <Trash2 className="h-4 w-4" />
               </button>
             </div>
           </div>
 
-          {/* Title & Description + Metadata grid */}
           <div className="grid grid-cols-1 gap-6 lg:grid-cols-3">
             <div className="space-y-5 lg:col-span-2">
               {/* Title */}
@@ -254,7 +252,7 @@ export default function TaskDetailModal({
                 ) : (
                   <h2
                     onClick={() => setEditingTitle(true)}
-                    className="cursor-pointer rounded-lg px-1 py-0.5 text-lg font-semibold leading-snug text-gray-900 transition-colors hover:bg-gray-50"
+                    className="cursor-pointer rounded-lg px-1 py-0.5 text-lg font-semibold leading-snug text-gray-900 transition-colors hover:bg-gray-50 dark:text-gray-100 dark:hover:bg-obsidian-800"
                   >
                     {task.title}
                   </h2>
@@ -264,7 +262,9 @@ export default function TaskDetailModal({
               {/* Description */}
               <div>
                 <div className="mb-1.5 flex items-center justify-between">
-                  <label className="text-xs font-medium text-gray-500">Description</label>
+                  <label className="text-xs font-medium text-gray-500 dark:text-gray-400">
+                    Description
+                  </label>
                   {savingDesc && <span className="text-[11px] text-gray-400">Saving...</span>}
                 </div>
                 <textarea
@@ -273,29 +273,29 @@ export default function TaskDetailModal({
                   onChange={(e) => setDescriptionDraft(e.target.value)}
                   onBlur={handleDescriptionSave}
                   placeholder="Add task details, deliverables, or links..."
-                  className="input-field resize-none bg-gray-50/50 text-sm focus:bg-white"
+                  className="input-field resize-none bg-gray-50/50 text-sm focus:bg-white dark:bg-obsidian-900/70 dark:focus:bg-obsidian-900"
                 />
               </div>
 
               {/* Checklist */}
-              <div className="rounded-xl border border-gray-200/80 bg-gray-50/40 p-4">
+              <div className="rounded-xl border border-gray-200/80 bg-gray-50/40 p-4 dark:border-obsidian-700 dark:bg-obsidian-900/50">
                 <div className="mb-3 flex items-center justify-between">
                   <div className="flex items-center gap-2">
-                    <CheckSquare className="h-4 w-4 text-gray-500" />
-                    <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-600">
+                    <CheckSquare className="h-4 w-4 text-gray-500 dark:text-gray-400" />
+                    <h4 className="text-xs font-semibold uppercase tracking-wider text-gray-600 dark:text-gray-300">
                       Checklist
                     </h4>
                   </div>
-                  <span className="font-mono text-xs text-gray-500">
+                  <span className="font-mono text-xs text-gray-500 dark:text-gray-400">
                     {checklistDone}/{checklistTotal} ({checklistPct}%)
                   </span>
                 </div>
 
                 {checklistTotal > 0 && (
-                  <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-200">
+                  <div className="mb-3 h-1.5 w-full overflow-hidden rounded-full bg-gray-200 dark:bg-obsidian-800">
                     <div
                       style={{ width: `${checklistPct}%` }}
-                      className="h-full rounded-full bg-accent-600 transition-all duration-300"
+                      className="h-full rounded-full bg-accent-600 transition-all duration-300 dark:bg-accent-400"
                     />
                   </div>
                 )}
@@ -304,7 +304,7 @@ export default function TaskDetailModal({
                   {(task.checklist || []).map((item) => (
                     <div
                       key={item._id}
-                      className="group flex items-center justify-between rounded-lg bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-gray-200/60"
+                      className="group flex items-center justify-between rounded-lg bg-white px-3 py-2 text-sm shadow-sm ring-1 ring-gray-200/60 dark:bg-obsidian-850 dark:ring-obsidian-700"
                     >
                       <button
                         type="button"
@@ -314,15 +314,17 @@ export default function TaskDetailModal({
                         <span
                           className={`flex h-4 w-4 shrink-0 items-center justify-center rounded border transition-colors ${
                             item.completed
-                              ? 'border-accent-600 bg-accent-600 text-white'
-                              : 'border-gray-300 bg-white'
+                              ? 'border-accent-600 bg-accent-600 text-white dark:border-accent-500 dark:bg-accent-500'
+                              : 'border-gray-300 bg-white dark:border-gray-600 dark:bg-obsidian-900'
                           }`}
                         >
                           {item.completed && <Check className="h-3 w-3" />}
                         </span>
                         <span
                           className={`text-xs ${
-                            item.completed ? 'text-gray-400 line-through' : 'text-gray-700'
+                            item.completed
+                              ? 'text-gray-400 line-through dark:text-gray-500'
+                              : 'text-gray-700 dark:text-gray-200'
                           }`}
                         >
                           {item.text}
@@ -331,7 +333,7 @@ export default function TaskDetailModal({
                       <button
                         type="button"
                         onClick={() => handleDeleteChecklist(item._id)}
-                        className="opacity-0 transition-opacity group-hover:opacity-100 text-gray-400 hover:text-red-500"
+                        className="text-gray-400 opacity-0 transition-opacity hover:text-red-500 group-hover:opacity-100"
                       >
                         <X className="h-3.5 w-3.5" />
                       </button>
@@ -345,7 +347,7 @@ export default function TaskDetailModal({
                     value={newCheckItem}
                     onChange={(e) => setNewCheckItem(e.target.value)}
                     placeholder="Add a subtask..."
-                    className="input-field bg-white py-1.5 text-xs"
+                    className="input-field bg-white py-1.5 text-xs dark:bg-obsidian-850"
                   />
                   <button type="submit" className="btn-secondary shrink-0 py-1.5 text-xs">
                     <Plus className="h-3.5 w-3.5" />
@@ -356,14 +358,14 @@ export default function TaskDetailModal({
 
               {/* Comments & Activity Tabs */}
               <div>
-                <div className="mb-3 flex items-center gap-4 border-b border-gray-200">
+                <div className="mb-3 flex items-center gap-4 border-b border-gray-200 dark:border-obsidian-700">
                   <button
                     type="button"
                     onClick={() => setActiveTab('comments')}
                     className={`inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-medium transition-colors ${
                       activeTab === 'comments'
-                        ? 'border-accent-600 text-gray-900'
-                        : 'border-transparent text-gray-500 hover:text-gray-800'
+                        ? 'border-accent-600 text-gray-900 dark:border-accent-400 dark:text-gray-100'
+                        : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
                     <MessageSquare className="h-3.5 w-3.5" />
@@ -374,8 +376,8 @@ export default function TaskDetailModal({
                     onClick={() => setActiveTab('activity')}
                     className={`inline-flex items-center gap-1.5 border-b-2 pb-2 text-xs font-medium transition-colors ${
                       activeTab === 'activity'
-                        ? 'border-accent-600 text-gray-900'
-                        : 'border-transparent text-gray-500 hover:text-gray-800'
+                        ? 'border-accent-600 text-gray-900 dark:border-accent-400 dark:text-gray-100'
+                        : 'border-transparent text-gray-500 hover:text-gray-800 dark:text-gray-400 dark:hover:text-gray-200'
                     }`}
                   >
                     <History className="h-3.5 w-3.5" />
@@ -387,34 +389,34 @@ export default function TaskDetailModal({
                   <div className="space-y-4">
                     <div className="max-h-56 space-y-3 overflow-y-auto pr-1">
                       {comments.length === 0 ? (
-                        <p className="py-4 text-center text-xs text-gray-400">
+                        <p className="py-4 text-center text-xs text-gray-400 dark:text-gray-500">
                           No comments yet. Start the discussion below.
                         </p>
                       ) : (
                         comments.map((c) => (
                           <div key={c._id} className="group flex gap-2.5">
                             <Avatar user={c.author} size="sm" />
-                            <div className="flex-1 rounded-xl border border-gray-100 bg-gray-50/70 px-3.5 py-2.5">
+                            <div className="flex-1 rounded-xl border border-gray-100 bg-gray-50/70 px-3.5 py-2.5 dark:border-obsidian-700 dark:bg-obsidian-900/70">
                               <div className="flex items-center justify-between gap-2">
-                                <span className="text-xs font-semibold text-gray-900">
+                                <span className="text-xs font-semibold text-gray-900 dark:text-gray-100">
                                   {c.author?.name}
                                 </span>
                                 <div className="flex items-center gap-2">
-                                  <span className="text-[11px] text-gray-400">
+                                  <span className="text-[11px] text-gray-400 dark:text-gray-500">
                                     {formatRelativeTime(c.createdAt)}
                                   </span>
                                   {c.author?._id === user?._id && (
                                     <button
                                       type="button"
                                       onClick={() => handleDeleteComment(c._id)}
-                                      className="opacity-0 text-gray-400 hover:text-red-500 group-hover:opacity-100"
+                                      className="text-gray-400 opacity-0 hover:text-red-500 group-hover:opacity-100"
                                     >
                                       <Trash2 className="h-3 w-3" />
                                     </button>
                                   )}
                                 </div>
                               </div>
-                              <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-gray-700">
+                              <p className="mt-1 whitespace-pre-wrap text-xs leading-relaxed text-gray-700 dark:text-gray-300">
                                 {c.body}
                               </p>
                             </div>
@@ -447,16 +449,19 @@ export default function TaskDetailModal({
                     {[...(task.activity || [])].reverse().map((act, idx) => (
                       <div key={idx} className="flex items-start gap-2.5 text-xs">
                         <Avatar user={act.actor} size="xs" />
-                        <div className="flex-1 text-gray-600">
-                          <span className="font-medium text-gray-900">
+                        <div className="flex-1 text-gray-600 dark:text-gray-300">
+                          <span className="font-medium text-gray-900 dark:text-gray-100">
                             {act.actor?.name || 'Teammate'}
                           </span>{' '}
                           {act.action}
                           {act.details ? (
-                            <span className="text-gray-500"> — {act.details}</span>
+                            <span className="text-gray-500 dark:text-gray-400">
+                              {' '}
+                              — {act.details}
+                            </span>
                           ) : null}
                         </div>
-                        <span className="shrink-0 text-[11px] text-gray-400">
+                        <span className="shrink-0 text-[11px] text-gray-400 dark:text-gray-500">
                           {formatRelativeTime(act.createdAt)}
                         </span>
                       </div>
@@ -467,15 +472,15 @@ export default function TaskDetailModal({
             </div>
 
             {/* Right Metadata Sidebar */}
-            <div className="space-y-4 rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 h-fit">
+            <div className="h-fit space-y-4 rounded-xl border border-gray-200/80 bg-gray-50/50 p-4 dark:border-obsidian-700 dark:bg-obsidian-900/60">
               <div>
-                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   Status
                 </label>
                 <select
                   value={task.status}
                   onChange={(e) => patchTask({ status: e.target.value })}
-                  className="input-field bg-white py-1.5 text-xs font-medium"
+                  className="input-field bg-white py-1.5 text-xs font-medium dark:bg-obsidian-850"
                 >
                   {columns.map((c) => (
                     <option key={c.id} value={c.id}>
@@ -486,13 +491,13 @@ export default function TaskDetailModal({
               </div>
 
               <div>
-                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   Priority
                 </label>
                 <select
                   value={task.priority}
                   onChange={(e) => patchTask({ priority: e.target.value })}
-                  className="input-field bg-white py-1.5 text-xs font-medium"
+                  className="input-field bg-white py-1.5 text-xs font-medium dark:bg-obsidian-850"
                 >
                   <option value="Low">Low</option>
                   <option value="Medium">Medium</option>
@@ -502,13 +507,13 @@ export default function TaskDetailModal({
               </div>
 
               <div>
-                <label className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <label className="mb-1.5 flex items-center justify-between text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   <span className="inline-flex items-center gap-1">
                     <Calendar className="h-3 w-3" />
                     Deadline
                   </span>
                   {deadlineMeta?.isOverdue && (
-                    <span className="text-[10px] font-medium text-red-600">
+                    <span className="text-[10px] font-medium text-red-600 dark:text-red-400">
                       {deadlineMeta.label}
                     </span>
                   )}
@@ -517,12 +522,12 @@ export default function TaskDetailModal({
                   type="date"
                   value={task.deadline ? new Date(task.deadline).toISOString().split('T')[0] : ''}
                   onChange={(e) => patchTask({ deadline: e.target.value || null })}
-                  className="input-field bg-white py-1.5 text-xs"
+                  className="input-field bg-white py-1.5 text-xs dark:bg-obsidian-850"
                 />
               </div>
 
               <div>
-                <label className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                <label className="mb-2 flex items-center gap-1 text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                   <UserPlus className="h-3 w-3" />
                   Assignees
                 </label>
@@ -537,15 +542,17 @@ export default function TaskDetailModal({
                         onClick={() => toggleAssignee(u._id)}
                         className={`flex w-full items-center justify-between rounded-lg border px-2.5 py-1.5 text-left text-xs transition-colors ${
                           assigned
-                            ? 'border-accent-500/60 bg-accent-50/70 text-accent-800'
-                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50'
+                            ? 'border-accent-500/60 bg-accent-50/70 text-accent-800 dark:border-accent-400/50 dark:bg-accent-500/15 dark:text-accent-300'
+                            : 'border-gray-200 bg-white text-gray-700 hover:bg-gray-50 dark:border-obsidian-700 dark:bg-obsidian-850 dark:text-gray-300 dark:hover:bg-obsidian-800'
                         }`}
                       >
                         <span className="flex items-center gap-2 truncate">
                           <Avatar user={u} size="xs" />
                           <span className="truncate font-medium">{u.name}</span>
                         </span>
-                        {assigned && <Check className="h-3.5 w-3.5 shrink-0 text-accent-600" />}
+                        {assigned && (
+                          <Check className="h-3.5 w-3.5 shrink-0 text-accent-600 dark:text-accent-400" />
+                        )}
                       </button>
                     );
                   })}
@@ -554,14 +561,14 @@ export default function TaskDetailModal({
 
               {task.tags?.length > 0 && (
                 <div>
-                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500">
+                  <label className="mb-1.5 block text-[11px] font-semibold uppercase tracking-wider text-gray-500 dark:text-gray-400">
                     Tags
                   </label>
                   <div className="flex flex-wrap gap-1.5">
                     {task.tags.map((tag) => (
                       <span
                         key={tag}
-                        className="rounded-md border border-gray-200 bg-white px-2 py-0.5 text-[11px] text-gray-600"
+                        className="rounded-md border border-gray-200 bg-white px-2 py-0.5 text-[11px] text-gray-600 dark:border-obsidian-700 dark:bg-obsidian-850 dark:text-gray-300"
                       >
                         {tag}
                       </span>
@@ -570,7 +577,7 @@ export default function TaskDetailModal({
                 </div>
               )}
 
-              <div className="border-t border-gray-200 pt-3 text-[11px] text-gray-400">
+              <div className="border-t border-gray-200 pt-3 text-[11px] text-gray-400 dark:border-obsidian-700 dark:text-gray-500">
                 <div>Reporter: {task.reporter?.name || '—'}</div>
                 <div className="mt-0.5">Created {formatRelativeTime(task.createdAt)}</div>
               </div>
